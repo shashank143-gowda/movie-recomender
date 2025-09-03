@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Recommender</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Movie Recommender</h1>
+    <p class="subtitle">Content-based recommendations using genres and overview (if available).</p>
+
+    <div class="stats">
+      <div class="card">
+        <div class="num">{{ n_movies }}</div>
+        <div class="label">Movies</div>
+      </div>
+      <div class="card">
+        <div class="num">{{ n_genres }}</div>
+        <div class="label">Unique Genres</div>
+      </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash">{{ messages[0] }}</div>
+      {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('recommend') }}" method="POST" class="search-form">
+      <input id="title" name="title" type="text" placeholder="Enter a movie title, e.g., Toy Story (1995)" required />
+      <button type="submit">Recommend</button>
+    </form>
+
+    <p class="help">Tip: Start typing to see suggestions.</p>
+
+    <section class="about">
+      <h2>About Dataset</h2>
+      <p>
+        The dataset includes classic MovieLens-style fields like <em>title</em> and
+        <em>genres</em>. Recommendations are computed with TF-IDF and cosine similarity.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    // Very lightweight suggestions from /titles endpoint
+    const input = document.getElementById('title');
+    let titles = [];
+    fetch('/titles')
+      .then(r => r.json())
+      .then(d => { titles = d.titles || []; });
+
+    input.addEventListener('input', () => {
+      const q = input.value.toLowerCase();
+      if (!q || titles.length === 0) return;
+      const match = titles.find(t => t.toLowerCase().startsWith(q));
+      if (match && match.toLowerCase() !== q) {
+        // Optionally show simple inline suggestion (non-intrusive)
+        input.setAttribute('list', 'title-suggestions');
+        ensureDatalist();
+        fillDatalist(q);
+      }
+    });
+
+    function ensureDatalist() {
+      let dl = document.getElementById('title-suggestions');
+      if (!dl) {
+        dl = document.createElement('datalist');
+        dl.id = 'title-suggestions';
+        document.body.appendChild(dl);
+      }
+    }
+
+    function fillDatalist(q) {
+      const dl = document.getElementById('title-suggestions');
+      if (!dl) return;
+      dl.innerHTML = '';
+      const filtered = titles.filter(t => t.toLowerCase().includes(q)).slice(0, 10);
+      filtered.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t;
+        dl.appendChild(opt);
+      });
+    }
+  </script>
+</body>
+</html>

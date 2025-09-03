@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recommendations</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Top 5 Recommendations</h1>
+    <p class="subtitle">For: <strong>{{ query }}</strong></p>
+
+    <ul class="results">
+      {% for title, score in results %}
+        <li>
+          <div class="movie-title">{{ title }}</div>
+          <div class="score">Similarity: {{ '%.3f'|format(score) }}</div>
+        </li>
+      {% endfor %}
+    </ul>
+
+    <a href="{{ url_for('home') }}" class="back">← Back</a>
+  </div>
+</body>
+</html>
